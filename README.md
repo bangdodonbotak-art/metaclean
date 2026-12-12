@@ -9,10 +9,11 @@
 EXIF · GPS · XMP · IPTC · ICC · **C2PA Content Credentials** · AI generation parameters
 
 [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-10b981?style=for-the-badge)](https://metaclean-metadata-remover.vercel.app)
+[![Tests](https://github.com/bangdodonbotak-art/metaclean/actions/workflows/test.yml/badge.svg)](https://github.com/bangdodonbotak-art/metaclean/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
 [![100% Client-Side](https://img.shields.io/badge/100%25-Client--Side-0ea5e9?style=for-the-badge)](#-privacy-by-design)
 [![No Upload](https://img.shields.io/badge/No_Upload-No_Account-8b5cf6?style=for-the-badge)](#-privacy-by-design)
-[![Single File](https://img.shields.io/badge/Single_File-Zero_Dependencies-f59e0b?style=for-the-badge)](#-quick-start)
+[![Single File](https://img.shields.io/badge/Single_File-Zero_Dependencies-f59e0b?style=for-the-badge)](#-install)
 
 **[▶ Try it live](https://metaclean-metadata-remover.vercel.app)** — no install, no account, files never leave your device.
 
@@ -41,6 +42,7 @@ Most "metadata removers" make you **upload your private files to their server** 
 - 💧 **Visible watermark remover** — select a region → blur / pixelate, heal/clone brush, crop, undo/redo, zoom (photos); region blur during re-encode (videos).
 - 📦 **Batch processing** — drag & drop many files at once, clean all, download all.
 - ✅ **Post-clean verification** — every result is re-scanned and reported clean (or what's left), with before/after file sizes.
+- ⌨️ **Terminal CLI** — `metaclean scan` / `metaclean clean` for scripting and batch jobs, headless-friendly (no GUI/display needed), meaningful exit codes.
 - 🔒 **100% client-side** — no server, no upload, no account, no tracking. Works offline.
 
 ## 📁 Supported formats
@@ -64,23 +66,76 @@ MetaClean parses the **binary structure** of each file and removes only the meta
 
 A canvas re-encode mode is also available when you want *everything* gone, at the cost of re-compression.
 
-## 🚀 Quick start
+## 📥 Install
 
-### Web edition (recommended)
+### Terminal (CLI + desktop, one command)
 
-Just open the **[live demo](https://metaclean-metadata-remover.vercel.app)**, or download `index.html` and open it in any modern browser. That's it — one file, zero dependencies, works offline.
+```bash
+curl -fsSL https://raw.githubusercontent.com/bangdodonbotak-art/metaclean/main/install.sh | sh
+```
 
-### Desktop edition (Python)
+Installs the `metaclean` command into `~/.local/bin` — no sudo, no dependencies
+(Python 3 standard library only), re-running updates in place.
+
+> **Note:** the one-liner activates once this repository is public. Until then,
+> use the git clone method below and run `./install.sh` from inside the clone —
+> it installs the local copy the same way.
+
+### From source (git clone)
 
 ```bash
 git clone https://github.com/bangdodonbotak-art/metaclean.git
 cd metaclean
-python3 metaclean.py
-# optional, for the visual watermark editor & video re-encode:
-pip install pillow opencv-python
+./install.sh          # installs the `metaclean` command to ~/.local/bin
+# …or just run it in place:
+python3 metaclean.py --help
 ```
 
-The core scanner + lossless cleaners use **only the Python standard library**. Requires Python 3 with Tkinter (`python3-tk` on Linux).
+### Web edition (zero install)
+
+Just open the **[live demo](https://metaclean-metadata-remover.vercel.app)**, or download `index.html` and open it in any modern browser. That's it — one file, zero dependencies, works offline.
+
+## ⌨️ CLI usage
+
+```bash
+# Inspect metadata & AI labels (read-only)
+metaclean scan photo.jpg video.mp4
+
+# Strip metadata losslessly → photo_cleaned.jpg, video_cleaned.mp4
+metaclean clean photo.jpg video.mp4
+
+# Write cleaned files to a folder
+metaclean clean *.jpg -o cleaned/
+
+metaclean --version
+metaclean            # no arguments → desktop GUI (needs Tkinter + display)
+```
+
+Example:
+
+```console
+$ metaclean scan video.mp4
+video.mp4  [video/mp4, 5.84 MB]
+  C2PA · uuid (d8fec3d61b0e483c92975828877ec481): C2PA Content Credentials (6236 bytes) [AI]
+  AI LABEL FINDINGS:
+    ⚠ C2PA Content Credentials (UUID box d8fec3d61b0e483c92975828877ec481) detected.
+  → AI label detected
+
+$ metaclean clean video.mp4
+video.mp4 → video_cleaned.mp4
+  5.84 MB → 5.84 MB (-6,236 bytes)
+  removed: Box uuid
+  re-scan: ✓ clean (no metadata, no AI label)
+```
+
+**Exit codes** (script-friendly): `scan` → `0` no AI label, `2` AI label detected,
+`1` error · `clean` → `0` all files cleaned, `1` at least one failure.
+Original files are never modified. The CLI cleans JPG/PNG/WebP/MP4/MOV
+losslessly; WebM/MKV/HEIC use the GUI/web re-encode mode.
+
+**Desktop GUI:** `metaclean` with no arguments (requires Tkinter —
+`python3-tk` on Linux). Optional extras for the visual watermark editor and
+video re-encode: `pip install pillow opencv-python`.
 
 ## 🔒 Privacy by design
 
@@ -103,18 +158,19 @@ The binary logic is verified against real files (see `tests/`):
 - 🎬 A real Google Flow video carrying a **6,236-byte C2PA manifest** → UUID box stripped, file shrank by **exactly 6,236 bytes**, ffprobe-valid, identical duration, full decode OK
 - 🖼️ Synthetic JPEG/PNG/WebP planted with EXIF GPS, XMP, C2PA, and AI prompt/seed → all detected, all removed, re-scan clean, images still valid
 - 🌐 Desktop + mobile (375px) browser check: **0 console errors**, no horizontal overflow
+- 🤖 CI on every push/PR: `tests/test_core.py` generates synthetic JPEG/PNG/WebP/MP4 with planted EXIF/XMP/C2PA and asserts detection → stripping → clean re-scan, plus CLI exit-code smoke tests
 
 ## 🗺️ Roadmap
 
 - [ ] HEIC lossless box stripping in the web edition
 - [ ] Matroska (MKV/WebM) lossless tag stripping
-- [ ] CLI mode for the Python edition (`metaclean.py --clean file.mp4`)
+- [x] Terminal CLI (`metaclean scan` / `metaclean clean`) + one-line installer
 - [ ] Bahasa Indonesia UI toggle
 - [ ] Drag-and-drop folder support
 
 ## 🤝 Contributing
 
-Issues and pull requests are welcome. If you find a metadata container MetaClean misses, open an issue with a sample file structure (please strip your private data first!) — or send a PR with a test case in `tests/`.
+Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). If you find a metadata container MetaClean misses, open an issue with a sample file structure (please strip your private data first!) — or send a PR with a test case in `tests/`.
 
 ## 📄 License
 

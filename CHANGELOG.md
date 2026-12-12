@@ -1,0 +1,45 @@
+# Changelog
+
+All notable changes to MetaClean are documented here.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-12
+
+### Added
+
+- **Web edition** (`index.html`, single file, zero dependencies, 100%
+  client-side): drag & drop batch upload, deep metadata inspector with
+  AI-label detection (C2PA JUMBF/`caBX`/UUID, IPTC DigitalSourceType, AI
+  prompt/seed parameters), lossless photo cleaning (JPEG/PNG/WebP binary
+  segment/chunk stripping), lossless MP4/MOV cleaning with stco/co64 offset
+  recalculation, visible-watermark remover (blur/pixelate/heal/crop),
+  post-clean re-scan verification. Live at
+  https://metaclean-metadata-remover.vercel.app
+- **Desktop edition** (`metaclean.py`, Tkinter GUI): same scanner/cleaners
+  offline; core uses only the Python standard library, Pillow/OpenCV optional
+  for the watermark editor and video re-encode.
+- **Terminal CLI**: `metaclean scan <file...>` (exit 0 = no AI label,
+  2 = AI label detected, 1 = error), `metaclean clean <file...> [-o DIR]`
+  writing `<name>_cleaned.<ext>`, `metaclean --version` / `--help`.
+  Runs headlessly — no Tkinter or display required. No arguments launches
+  the GUI.
+- **One-line installer** (`install.sh`): POSIX sh, no sudo, installs the
+  `metaclean` command to `~/.local/bin`, idempotent, local-clone mode
+  supported.
+- **CI** (GitHub Actions): Python 3.12 + Node 20 on push/PR — synthetic
+  core tests (`tests/test_core.py`), syntax checks for `metaclean.py`,
+  `install.sh`, and the web edition's JavaScript.
+- MIT license, contributing guide, issue/PR templates.
+
+### Verified
+
+- Real Google Flow video with a 6,236-byte C2PA manifest: UUID box stripped
+  exactly (−6,236 bytes), ffprobe-valid, identical duration, full decode OK.
+- Synthetic JPEG/PNG/WebP with planted EXIF GPS/XMP/C2PA/AI parameters:
+  detected, stripped, re-scan clean.
+
+[Unreleased]: https://github.com/bangdodonbotak-art/metaclean/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/bangdodonbotak-art/metaclean/releases/tag/v1.0.0
