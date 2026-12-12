@@ -37,7 +37,7 @@ jobs:
           python - <<'EOF'
           import re, pathlib
           html = pathlib.Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, re.S)
+          scripts = [b for t, b in re.findall(r'<script([^>]*)>(.*?)</script>', html, re.S) if "ld+json" not in t]
           assert scripts, "no <script> block found in index.html"
           pathlib.Path("/tmp/metaclean-app.js").write_text("\n".join(scripts), encoding="utf-8")
           print(f"extracted {len(scripts)} script block(s)")
