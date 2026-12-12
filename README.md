@@ -2,7 +2,7 @@
 
 # 🧹 MetaClean
 
-### Photo & Video Metadata, AI Label & Watermark Remover
+### Remove Metadata from Photos & Videos — EXIF, GPS, C2PA AI Labels & Watermarks
 
 **See exactly what your files are leaking — then strip it. Losslessly.**
 
@@ -17,11 +17,11 @@ EXIF · GPS · XMP · IPTC · ICC · **C2PA Content Credentials** · AI generati
 
 **[▶ Try it live](https://metaclean-metadata-remover.vercel.app)** — no install, no account, files never leave your device.
 
-<img src="docs/screenshot.png" alt="MetaClean web UI" width="860">
+<img src="docs/screenshot.png" alt="MetaClean metadata remover web app — remove metadata, EXIF, GPS geotag and C2PA AI labels from photos and videos in your browser, no uploads" width="860">
 
 ### 🎬 Demo — C2PA label detected, then gone in one click
 
-<img src="docs/demo.gif" alt="MetaClean demo: AI label detected and cleaned" width="300">
+<img src="docs/demo.gif" alt="MetaClean demo: C2PA AI label detected in video metadata, then removed with one click" width="300">
 
 </div>
 
@@ -37,6 +37,8 @@ Every photo and video carries hidden baggage:
 - ✏️ **Editing history** — XMP trails from every app that touched the file
 
 Most "metadata removers" make you **upload your private files to their server** and charge a subscription for it. MetaClean does the opposite: everything runs **locally in your browser** (or offline on your desktop), the cleaning is **lossless** — no re-encoding, original quality untouched — and it's **free and open source**.
+
+MetaClean is a **metadata remover**, **metadata cleaner**, **metadata viewer** and **metadata stripper** in one: inspect **photo metadata**, **video metadata**, **image metadata** and any **file metadata** with the built-in **EXIF viewer**, adjust with **metadata editor** / **EXIF editor** controls, then **strip metadata**, **clean metadata**, **delete metadata** or **erase metadata** entirely — **remove EXIF**, **remove GPS** and **geotag** / **geolocation** data with the **EXIF remover**, **GPS remover** and **geotag remover**, **remove C2PA** content credentials with the **C2PA remover**, and scrub visible marks with the **watermark remover**. A free **metadata online** tool for **privacy**: XMP, IPTC and AI label data included, files never uploaded.
 
 ## ✨ Features
 
@@ -81,9 +83,6 @@ curl -fsSL https://raw.githubusercontent.com/bangdodonbotak-art/metaclean/main/i
 Installs the `metaclean` command into `~/.local/bin` — no sudo, no dependencies
 (Python 3 standard library only), re-running updates in place.
 
-> **Note:** the one-liner activates once this repository is public. Until then,
-> use the git clone method below and run `./install.sh` from inside the clone —
-> it installs the local copy the same way.
 
 ### From source (git clone)
 
@@ -163,6 +162,44 @@ The binary logic is verified against real files (see `tests/`):
 - 🖼️ Synthetic JPEG/PNG/WebP planted with EXIF GPS, XMP, C2PA, and AI prompt/seed → all detected, all removed, re-scan clean, images still valid
 - 🌐 Desktop + mobile (375px) browser check: **0 console errors**, no horizontal overflow
 - 🤖 CI on every push/PR: `tests/test_core.py` generates synthetic JPEG/PNG/WebP/MP4 with planted EXIF/XMP/C2PA and asserts detection → stripping → clean re-scan, plus CLI exit-code smoke tests
+
+## ❓ FAQ
+
+### How do I remove metadata from a video?
+
+Open [MetaClean](https://metaclean-metadata-remover.vercel.app/) in your browser, drop in the video, and review the metadata it finds — including C2PA Content Credentials. Then click Clean and download the cleaned copy. Cleaning is lossless — the video is not re-encoded, so quality stays the same. Keep in mind that removing C2PA data does not guarantee a platform won't apply an AI label: TikTok, YouTube, and Meta also run their own internal detection.
+
+### How do I remove metadata from a photo without uploading it?
+
+MetaClean runs 100% client-side in your browser, so your photo is never uploaded to a server. Select the image, check the EXIF data and GPS location it contains, remove what you don't want to share, and save the cleaned file locally. The desktop Python and CLI editions work fully offline too.
+
+### Does removing metadata remove the AI label on TikTok or YouTube?
+
+Not necessarily. Removing metadata and C2PA Content Credentials removes those embedded signals, but TikTok, YouTube, and Meta also use internal detection that keeps working after cleaning. There is no guarantee of avoiding an AI label, and realistic AI-generated content may still need to be labelled under platform rules and applicable law.
+
+### Can MetaClean remove SynthID or invisible watermarks?
+
+No. MetaClean cannot remove SynthID or other invisible watermarks — those are embedded in the pixels or audio itself, not in file metadata, so a metadata cleaner can't reach them. MetaClean cleans embedded metadata (EXIF, GPS, XMP, IPTC, C2PA, AI generation parameters) and can help remove visible watermarks.
+
+### Is MetaClean really free, and does it upload my files?
+
+Yes, it's free with no file limits, and no, it doesn't upload your files. The web edition processes everything locally in your browser — your photos and videos never leave your device. If you prefer, the desktop Python app and CLI run entirely offline.
+
+### Does removing metadata reduce photo or video quality?
+
+No. Metadata removal in MetaClean is lossless: embedded EXIF, GPS, XMP, IPTC, and C2PA data is stripped from the file structure without re-encoding, so image and video quality is unchanged.
+
+### Which formats are supported?
+
+Photos: JPG, PNG, WebP, HEIC. Videos: MP4, MOV, M4V (lossless), WebM and MKV (re-encode mode). Drop a file in and MetaClean shows the metadata it can inspect and clean for that format.
+
+### What is the difference between a metadata viewer, editor and remover?
+
+A metadata viewer (or EXIF viewer) only shows the file metadata embedded in a photo or video. A metadata editor lets you change individual tags. A metadata remover — also called a metadata stripper or metadata cleaner — deletes the embedded data entirely. MetaClean combines all three: inspect photo metadata, video metadata and image metadata first, choose what to keep, then strip metadata losslessly in one click.
+
+### How do I delete a geotag and erase metadata from a file permanently?
+
+Drop the file into MetaClean and check the inspector for GPS coordinates and other geolocation tags. Click Clean and MetaClean will delete metadata containers — EXIF, XMP, IPTC and C2PA — directly from the file structure, then re-scan the result to verify it is clean. To erase metadata permanently, replace your original with the cleaned copy; the removed geotag and device data cannot be recovered from the cleaned file.
 
 ## 🗺️ Roadmap
 

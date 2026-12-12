@@ -1,0 +1,17 @@
+# MetaClean — all crawlers welcome, including AI search crawlers (AEO).
+User-agent: *
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://metaclean-metadata-remover.vercel.app/sitemap.xml
