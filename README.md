@@ -35,6 +35,21 @@ Buka `index.html` di browser (atau URL deploy), jatuhkan file ke area drop,
 periksa metadata yang terdeteksi, pilih mode pembersihan, klik bersihkan,
 lalu download hasilnya. Tidak perlu install, tidak perlu akun.
 
+## Edisi desktop (Python)
+
+`metaclean.py` — aplikasi desktop Tkinter dengan fitur yang sama, 100% lokal
+offline. Inti scan + pembersihan lossless (JPEG/PNG/WebP/MP4-MOV) hanya
+memakai Python standard library; Pillow dan OpenCV opsional untuk editor
+watermark visual dan re-encode video.
+
+```bash
+python3 metaclean.py
+# opsional: pip install pillow opencv-python
+```
+
+Butuh Python 3 dengan Tkinter (di Linux: paket `python3-tk`). Di HP tidak
+bisa jalan langsung — untuk HP pakai edisi web di atas.
+
 ## Catatan jujur — batas kemampuan
 
 - **Watermark tak terlihat tidak bisa dihapus.** SynthID dan teknologi
@@ -55,3 +70,8 @@ file Flow asli ber-C2PA (box `uuid` 6.236 byte) → uuid/C2PA hilang, ukuran
 berkurang tepat 6.236 byte, ffprobe valid, durasi sama, decode penuh OK;
 JPEG/PNG/WebP sintetis bermetadata (EXIF GPS, XMP, C2PA, prompt/seed) →
 metadata hilang, gambar tetap valid. Lihat `tests/TEST-LOG.txt`.
+
+Edisi Python (`metaclean.py`) diuji dengan file yang sama: C2PA Video 42
+hilang tepat 6.236 byte, decode penuh OK; metadata JPEG/PNG/WebP hilang,
+scan ulang bersih, gambar valid. GUI Tkinter dan editor watermark belum
+diuji end-to-end.
