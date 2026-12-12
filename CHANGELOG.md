@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Neon blue cyberpunk theme + truly dynamic background**: the whole web
+  edition moved from emerald/ink to deep blue-black with electric neon
+  blue/cyan and restrained magenta pops (hero gradient, marquee dots,
+  nebula pockets). The background is now visibly alive: a faster,
+  higher-contrast WebGL nebula shader (light curtains, pointer glow,
+  centre shade for text contrast) over an animated CSS aurora-blob
+  fallback, so phones without WebGL still get a moving background.
+  Fixed the root cause of the previously invisible background — the
+  opaque `body` background was painting over the negative z-index
+  ambient layers. Motion gate, Pause/Resume toggle (static frame when
+  off) and `prefers-reduced-motion` all respected; AI-label status is
+  neon pink-red, VERIFIED CLEAN is neon cyan. Tool logic and SEO
+  unchanged. (OG/social preview image still shows the old emerald UI.)
 - **Centered hero + dynamic text, Awwwards-grade art direction**: hero is
   now center-aligned with a much larger headline, masked line-reveal word
   cascade, italic gradient accent, giant outline METACLEAN watermark,
