@@ -1,0 +1,48 @@
+MetaClean functional tests — 2026-12-12T07:27:31+00:00
+
+PASS  video raw has uuid/C2PA
+PASS  video scan detects AI label  — ["C2PA Content Credentials (UUID box d8fec3d61b0e483c92975828877ec481) terdeteksi."]
+PASS  video cleaned: no c2pa string
+PASS  video cleaned: no jumb string
+PASS  video cleaned: removed list mentions uuid  — Box uuid
+PASS  video cleaned size = raw - 6236 (uuid box)  — 6126125 -> 6119889
+PASS  video rescan: no AI label  — []
+PASS  test-photo.jpg scan finds metadata  — 10 entries, ai=true
+PASS  test-photo.jpg scan detects AI label  — ["IPTC DigitalSourceType detected: http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia","C2PA Content Credentials (APP11/JUMBF) terdeteksi pada JPEG."]
+PASS  test-photo.jpg cleaned: "TestCam" gone
+PASS  test-photo.jpg cleaned: "AI-Generator" gone
+PASS  test-photo.jpg cleaned: "trainedAlgorithmicMedia" gone
+PASS  test-photo.jpg cleaned: "c2pa-test-manifest" gone
+PASS  test-photo.jpg cleaned: "seed 42" gone
+PASS  test-photo.jpg rescan: no AI label  — []
+PASS  test-photo.jpg removed list non-empty  — APP1 (EXIF/XMP), APP11 (C2PA/JUMBF), COM (Komentar)
+      test-photo.jpg: 9439 -> 8955 bytes
+PASS  test-photo.png scan finds metadata  — 4 entries, ai=true
+PASS  test-photo.png scan detects AI label  — ["PNG tEXt [parameters] memuat parameter/penanda generasi AI.","XMP (PNG iTXt (XML:com.adobe.xmp)) contains AI markers/parameters.","C2PA Content Credentials (chunk caBX) terdeteksi pada PNG."]
+PASS  test-photo.png cleaned: "parameters" gone
+PASS  test-photo.png cleaned: "Seed: 42" gone
+PASS  test-photo.png cleaned: "trainedAlgorithmicMedia" gone
+PASS  test-photo.png cleaned: "c2pa-manifest" gone
+PASS  test-photo.png rescan: no AI label  — []
+PASS  test-photo.png removed list non-empty  — Chunk tEXt, Chunk iTXt, Chunk caBX, Chunk tIME
+      test-photo.png: 1052 -> 835 bytes
+PASS  test-photo.webp scan finds metadata  — 6 entries, ai=true
+PASS  test-photo.webp scan detects AI label  — ["XMP (Chunk XMP ) contains AI markers/parameters."]
+PASS  test-photo.webp cleaned: "TestCam" gone
+PASS  test-photo.webp cleaned: "trainedAlgorithmicMedia" gone
+PASS  test-photo.webp rescan: no AI label  — []
+PASS  test-photo.webp removed list non-empty  — Chunk EXIF, Chunk XMP
+      test-photo.webp: 264 -> 60 bytes
+
+ALL TESTS PASS
+
+ffprobe cleaned video:
+codec_name=h264
+codec_type=video
+width=720
+height=1280
+codec_name=aac
+codec_type=audio
+duration=10.026667
+size=6119889
+full decode: OK
