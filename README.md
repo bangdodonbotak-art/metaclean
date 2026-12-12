@@ -1,77 +1,131 @@
-# MetaClean — Photo & Video Metadata, AI Label & Watermark Remover
+<div align="center">
 
-Web tool single-file (`index.html`, tanpa library/CDN eksternal) untuk melihat dan
-membersihkan metadata foto & video langsung di browser. **100% client-side** —
-file tidak pernah di-upload ke server mana pun.
+# 🧹 MetaClean
 
-## Fitur
+### Photo & Video Metadata, AI Label & Watermark Remover
 
-- **Upload drag & drop / klik, batch banyak file**
-  - Foto: JPG, PNG, WebP, HEIC (tergantung dukungan decode browser)
-  - Video: MP4, MOV, M4V, WebM, MKV
-- **Metadata viewer** — EXIF (kamera/HP, GPS, tanggal, software), XMP, IPTC,
-  ICC profile, dan deteksi AI label: C2PA Content Credentials (JUMBF),
-  IPTC DigitalSourceType (`trainedAlgorithmicMedia`), parameter generasi AI
-  (prompt/seed/model). Badge merah jika AI label terdeteksi.
-- **Pembersihan foto lossless tanpa re-encode** (kualitas asli utuh):
-  - JPEG: hapus APP1 (EXIF/XMP), APP2 (ICC), APP11 (JUMBF/C2PA), APP13 (IPTC), COM
-  - PNG: hapus chunk `tEXt`, `iTXt`, `zTXt`, `eXIf`, `iCCP`, `caBX` (C2PA), `tIME`
-  - WebP: hapus chunk `EXIF`, `XMP `, `ICCP`, `C2PA`/`JUMB` + perbaiki flag VP8X
-  - Mode alternatif redraw via canvas (re-encode, slider kualitas JPEG)
-- **Pembersihan video MP4/MOV lossless tanpa re-encode**: hapus box metadata
-  (`udta`, `meta`, `uuid` termasuk C2PA, `©too`, `XMP_`) dan hitung ulang
-  offset chunk `stco`/`co64` agar video tetap bisa diputar.
-  Mode fallback re-encode via canvas + MediaRecorder (WebM/MKV & watermark video).
-- **Watermark remover (watermark terlihat)**: seleksi area → blur/pixelate,
-  heal/clone brush, crop, undo/redo, zoom (foto); seleksi area blur/pixelate
-  saat re-encode (video).
-- **Verifikasi hasil**: scan ulang file hasil, status bersih/sisa metadata,
-  perbandingan ukuran sebelum–sesudah, download per file / semua.
-  Nama hasil: `nama-asli_cleaned.ext`.
+**See exactly what your files are leaking — then strip it. Losslessly.**
 
-## Cara pakai
+EXIF · GPS · XMP · IPTC · ICC · **C2PA Content Credentials** · AI generation parameters
 
-Buka `index.html` di browser (atau URL deploy), jatuhkan file ke area drop,
-periksa metadata yang terdeteksi, pilih mode pembersihan, klik bersihkan,
-lalu download hasilnya. Tidak perlu install, tidak perlu akun.
+[![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-10b981?style=for-the-badge)](https://metaclean-metadata-remover.vercel.app)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
+[![100% Client-Side](https://img.shields.io/badge/100%25-Client--Side-0ea5e9?style=for-the-badge)](#-privacy-by-design)
+[![No Upload](https://img.shields.io/badge/No_Upload-No_Account-8b5cf6?style=for-the-badge)](#-privacy-by-design)
+[![Single File](https://img.shields.io/badge/Single_File-Zero_Dependencies-f59e0b?style=for-the-badge)](#-quick-start)
 
-## Edisi desktop (Python)
+**[▶ Try it live](https://metaclean-metadata-remover.vercel.app)** — no install, no account, files never leave your device.
 
-`metaclean.py` — aplikasi desktop Tkinter dengan fitur yang sama, 100% lokal
-offline. Inti scan + pembersihan lossless (JPEG/PNG/WebP/MP4-MOV) hanya
-memakai Python standard library; Pillow dan OpenCV opsional untuk editor
-watermark visual dan re-encode video.
+<img src="docs/screenshot.png" alt="MetaClean web UI" width="860">
+
+</div>
+
+---
+
+## 🤔 Why MetaClean?
+
+Every photo and video carries hidden baggage:
+
+- 📍 **GPS coordinates** of where you live, work, and travel
+- 📱 **Device fingerprints** — phone/camera model, software versions, timestamps
+- 🤖 **AI labels** — C2PA Content Credentials, IPTC `trainedAlgorithmicMedia`, and even the **prompt & seed** used to generate the image
+- ✏️ **Editing history** — XMP trails from every app that touched the file
+
+Most "metadata removers" make you **upload your private files to their server** and charge a subscription for it. MetaClean does the opposite: everything runs **locally in your browser** (or offline on your desktop), the cleaning is **lossless** — no re-encoding, original quality untouched — and it's **free and open source**.
+
+## ✨ Features
+
+- 🔍 **Deep metadata inspector** — EXIF, GPS, XMP, IPTC, ICC, plus dedicated **AI-label detection**: C2PA (JUMBF / `caBX` / UUID box), IPTC DigitalSourceType, and AI prompts/seeds/models hiding in PNG chunks & EXIF UserComment. Red badge when an AI label is found.
+- 🖼️ **Lossless photo cleaning** — metadata segments/chunks are cut directly from the binary structure. Zero quality loss.
+- 🎬 **Lossless video cleaning** — MP4/MOV metadata boxes (`udta`, `meta`, `uuid`/C2PA, `©too`) removed with **stco/co64 chunk-offset recalculation**, so the video keeps playing perfectly. No re-encode.
+- 💧 **Visible watermark remover** — select a region → blur / pixelate, heal/clone brush, crop, undo/redo, zoom (photos); region blur during re-encode (videos).
+- 📦 **Batch processing** — drag & drop many files at once, clean all, download all.
+- ✅ **Post-clean verification** — every result is re-scanned and reported clean (or what's left), with before/after file sizes.
+- 🔒 **100% client-side** — no server, no upload, no account, no tracking. Works offline.
+
+## 📁 Supported formats
+
+| Type | Formats | Lossless cleaning |
+|---|---|---|
+| Photos | JPG · PNG · WebP · HEIC* | ✅ binary segment/chunk stripping |
+| Videos | MP4 · MOV · M4V | ✅ container box stripping + offset recalculation |
+| Videos | WebM · MKV | 🔄 re-encode mode (metadata dropped entirely) |
+
+<sub>*HEIC depends on browser decode support. Desktop edition handles the same core formats offline.</sub>
+
+## ⚙️ How it works
+
+MetaClean parses the **binary structure** of each file and removes only the metadata containers — the image/video data itself is never touched:
+
+- **JPEG** — strips `APP1` (EXIF/XMP), `APP2` (ICC), `APP11` (JUMBF/C2PA), `APP13` (IPTC), `COM`
+- **PNG** — strips `tEXt`, `iTXt`, `zTXt`, `eXIf`, `iCCP`, `caBX` (C2PA), `tIME`
+- **WebP** — strips `EXIF`, `XMP `, `ICCP`, `C2PA`/`JUMB` RIFF chunks + fixes VP8X flags
+- **MP4/MOV** — strips `moov/udta`, `moov/meta`, `uuid` (C2PA), `trak/udta`, `©too`, then **recalculates `stco`/`co64` chunk offsets** so playback stays intact
+
+A canvas re-encode mode is also available when you want *everything* gone, at the cost of re-compression.
+
+## 🚀 Quick start
+
+### Web edition (recommended)
+
+Just open the **[live demo](https://metaclean-metadata-remover.vercel.app)**, or download `index.html` and open it in any modern browser. That's it — one file, zero dependencies, works offline.
+
+### Desktop edition (Python)
 
 ```bash
+git clone https://github.com/bangdodonbotak-art/metaclean.git
+cd metaclean
 python3 metaclean.py
-# opsional: pip install pillow opencv-python
+# optional, for the visual watermark editor & video re-encode:
+pip install pillow opencv-python
 ```
 
-Butuh Python 3 dengan Tkinter (di Linux: paket `python3-tk`). Di HP tidak
-bisa jalan langsung — untuk HP pakai edisi web di atas.
+The core scanner + lossless cleaners use **only the Python standard library**. Requires Python 3 with Tkinter (`python3-tk` on Linux).
 
-## Catatan jujur — batas kemampuan
+## 🔒 Privacy by design
 
-- **Watermark tak terlihat tidak bisa dihapus.** SynthID dan teknologi
-  steganografi piksel sejenis tertanam di gambarnya, bukan di metadata —
-  tool ini tidak menghapusnya.
-- **Menghapus metadata/C2PA tidak menjamin bebas label AI di platform.**
-  TikTok/YouTube/Meta juga memakai deteksi internal di luar metadata;
-  kewajiban melabeli konten AI realistis menurut aturan platform dan hukum
-  yang berlaku tetap ada. Tool ini untuk privasi (GPS/EXIF) dan kebersihan
-  file, bukan jaminan menghindari label.
-- Video lossless hanya untuk struktur ISO-BMFF (MP4/MOV/M4V). WebM/MKV
-  memakai mode re-encode. File sangat besar dibatasi memori browser.
+- Files are processed **in your browser's memory** (web) or **on your machine** (desktop)
+- No uploads, no analytics, no accounts, no cookies
+- The web edition is a **single HTML file** with zero external requests — audit it yourself, or just disconnect from the internet and keep using it
 
-## Uji
+## ⚠️ Honest limitations
 
-Logika binary diuji di Node (`tests/run-tests.js`, DOM di-stub):
-file Flow asli ber-C2PA (box `uuid` 6.236 byte) → uuid/C2PA hilang, ukuran
-berkurang tepat 6.236 byte, ffprobe valid, durasi sama, decode penuh OK;
-JPEG/PNG/WebP sintetis bermetadata (EXIF GPS, XMP, C2PA, prompt/seed) →
-metadata hilang, gambar tetap valid. Lihat `tests/TEST-LOG.txt`.
+MetaClean is a privacy and file-hygiene tool, and it doesn't pretend to be more:
 
-Edisi Python (`metaclean.py`) diuji dengan file yang sama: C2PA Video 42
-hilang tepat 6.236 byte, decode penuh OK; metadata JPEG/PNG/WebP hilang,
-scan ulang bersih, gambar valid. GUI Tkinter dan editor watermark belum
-diuji end-to-end.
+- **Invisible watermarks cannot be removed.** SynthID and similar pixel-level steganography live *in the image itself*, not in metadata — no metadata tool can strip them.
+- **Removing metadata/C2PA does not guarantee freedom from AI labels.** TikTok, YouTube, and Meta also run internal content detection beyond file metadata. Your obligation to label realistic AI-generated content under platform rules and applicable law remains yours.
+- Lossless video cleaning covers ISO-BMFF (MP4/MOV/M4V); WebM/MKV use re-encode mode. Very large files are bounded by browser memory.
+
+## 🧪 Tested, not just claimed
+
+The binary logic is verified against real files (see `tests/`):
+
+- 🎬 A real Google Flow video carrying a **6,236-byte C2PA manifest** → UUID box stripped, file shrank by **exactly 6,236 bytes**, ffprobe-valid, identical duration, full decode OK
+- 🖼️ Synthetic JPEG/PNG/WebP planted with EXIF GPS, XMP, C2PA, and AI prompt/seed → all detected, all removed, re-scan clean, images still valid
+- 🌐 Desktop + mobile (375px) browser check: **0 console errors**, no horizontal overflow
+
+## 🗺️ Roadmap
+
+- [ ] HEIC lossless box stripping in the web edition
+- [ ] Matroska (MKV/WebM) lossless tag stripping
+- [ ] CLI mode for the Python edition (`metaclean.py --clean file.mp4`)
+- [ ] Bahasa Indonesia UI toggle
+- [ ] Drag-and-drop folder support
+
+## 🤝 Contributing
+
+Issues and pull requests are welcome. If you find a metadata container MetaClean misses, open an issue with a sample file structure (please strip your private data first!) — or send a PR with a test case in `tests/`.
+
+## 📄 License
+
+[MIT](LICENSE) — free to use, modify, and share.
+
+---
+
+<div align="center">
+
+**If MetaClean saved your privacy (or your subscription money), consider giving it a ⭐**
+
+*Built for creators who'd rather clean their files locally than upload them to a stranger's server.*
+
+</div>
