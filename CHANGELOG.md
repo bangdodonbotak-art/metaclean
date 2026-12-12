@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Showcase README header**: neon blue cyberpunk banner (`docs/banner.png`,
+  1280x640) at the top of the README with matching neon badges — the repo
+  page now matches the website theme. SEO copy, FAQ and honest limitations
+  unchanged.
+
+
 ### Changed
 
 - **Neon blue cyberpunk theme + truly dynamic background**: the whole web

@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/banner.png" alt="MetaClean — remove metadata from photos and videos free in your browser, EXIF GPS C2PA AI label remover, neon blue cyberpunk banner" width="100%">
+
 # 🧹 MetaClean
 
 ### Remove Metadata from Photos & Videos — EXIF, GPS, C2PA AI Labels & Watermarks
@@ -8,12 +10,12 @@
 
 EXIF · GPS · XMP · IPTC · ICC · **C2PA Content Credentials** · AI generation parameters
 
-[![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-10b981?style=for-the-badge)](https://metaclean-metadata-remover.vercel.app)
+[![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-00d4ff?style=for-the-badge)](https://metaclean-metadata-remover.vercel.app)
 [![Tests](https://github.com/bangdodonbotak-art/metaclean/actions/workflows/test.yml/badge.svg)](https://github.com/bangdodonbotak-art/metaclean/actions/workflows/test.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
-[![100% Client-Side](https://img.shields.io/badge/100%25-Client--Side-0ea5e9?style=for-the-badge)](#-privacy-by-design)
-[![No Upload](https://img.shields.io/badge/No_Upload-No_Account-8b5cf6?style=for-the-badge)](#-privacy-by-design)
-[![Single File](https://img.shields.io/badge/Single_File-Zero_Dependencies-f59e0b?style=for-the-badge)](#-install)
+[![License: MIT](https://img.shields.io/badge/License-MIT-ff2ea6?style=for-the-badge)](LICENSE)
+[![100% Client-Side](https://img.shields.io/badge/100%25-Client--Side-0891b2?style=for-the-badge)](#-privacy-by-design)
+[![No Upload](https://img.shields.io/badge/No_Upload-No_Account-0e7490?style=for-the-badge)](#-privacy-by-design)
+[![Single File](https://img.shields.io/badge/Single_File-Zero_Dependencies-155e75?style=for-the-badge)](#-install)
 
 **[▶ Try it live](https://metaclean-metadata-remover.vercel.app)** — no install, no account, files never leave your device.
 
