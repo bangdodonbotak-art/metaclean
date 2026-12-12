@@ -1,0 +1,46 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Core tests (Python + JS syntax)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Python syntax check (metaclean.py + tests)
+        run: python -m py_compile metaclean.py tests/test_core.py
+
+      - name: Core tests — synthetic metadata scan/clean + CLI
+        run: python tests/test_core.py
+
+      - name: Installer script syntax check
+        run: sh -n install.sh
+
+      - name: Web edition JS syntax check (extract <script> from index.html)
+        run: |
+          python - <<'EOF'
+          import re, pathlib
+          html = pathlib.Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, re.S)
+          assert scripts, "no <script> block found in index.html"
+          pathlib.Path("/tmp/metaclean-app.js").write_text("\n".join(scripts), encoding="utf-8")
+          print(f"extracted {len(scripts)} script block(s)")
+          EOF
+          node --check /tmp/metaclean-app.js
+          echo "index.html JavaScript syntax OK"
