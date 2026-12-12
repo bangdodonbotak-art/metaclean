@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Neon demo GIF + social preview**: README demo GIF re-captured with the
+  neon blue cyberpunk UI; `docs/social-preview.png` (also the site's
+  og:image) replaced with the new neon banner.
+
 - **Showcase README header**: neon blue cyberpunk banner (`docs/banner.png`,
   1280x640) at the top of the README with matching neon badges — the repo
   page now matches the website theme. SEO copy, FAQ and honest limitations
