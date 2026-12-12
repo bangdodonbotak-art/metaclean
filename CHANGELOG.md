@@ -20,6 +20,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Mobile header tidy-up + glowing footer wordmark**: on phones the
+  header is now one clean row (brand left, GitHub + motion icon buttons
+  right) with the "100% local in browser" pill centred on its own row
+  below — nothing clipped or stacked unevenly. The outline METACLEAN
+  watermark behind the hero text was removed. The footer METACLEAN
+  wordmark is now a lit neon-blue sign: gradient fill with layered glow,
+  a slow light sweep and a breathing pulse (static glow when motion is
+  off or reduced).
+
 - **Neon blue cyberpunk theme + truly dynamic background**: the whole web
   edition moved from emerald/ink to deep blue-black with electric neon
   blue/cyan and restrained magenta pops (hero gradient, marquee dots,
