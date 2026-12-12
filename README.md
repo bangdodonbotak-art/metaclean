@@ -19,6 +19,10 @@ EXIF · GPS · XMP · IPTC · ICC · **C2PA Content Credentials** · AI generati
 
 <img src="docs/screenshot.png" alt="MetaClean web UI" width="860">
 
+### 🎬 Demo — C2PA label detected, then gone in one click
+
+<img src="docs/demo.gif" alt="MetaClean demo: AI label detected and cleaned" width="300">
+
 </div>
 
 ---
