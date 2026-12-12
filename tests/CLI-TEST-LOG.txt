@@ -1,0 +1,40 @@
+MetaClean CLI test — 2026-12-12 (local, Python 3.12.3)
+
+$ metaclean scan mochi-42-raw.mp4 test-photo.{jpg,png,webp}
+/tmp/mc-test/mochi-42-raw.mp4  [video/mp4, 5.84 MB]
+  AI LABEL FINDINGS:
+  → AI label detected
+/tmp/mc-test/test-photo.jpg  [image/jpeg, 9.22 KB]
+  AI LABEL FINDINGS:
+  → AI label detected
+/tmp/mc-test/test-photo.png  [image/png, 1.03 KB]
+  AI LABEL FINDINGS:
+  → AI label detected
+/tmp/mc-test/test-photo.webp  [image/webp, 264 B]
+  AI LABEL FINDINGS:
+  → AI label detected
+exit=2 (AI label detected)
+
+$ metaclean clean <same files> -o out/
+/tmp/mc-test/mochi-42-raw.mp4 → /tmp/mc-test/out/mochi-42-raw_cleaned.mp4
+  5.84 MB → 5.84 MB (-6,236 bytes)
+  removed: Box uuid
+  re-scan: ✓ clean (no metadata, no AI label)
+/tmp/mc-test/test-photo.jpg → /tmp/mc-test/out/test-photo_cleaned.jpg
+  9.22 KB → 8.75 KB (-484 bytes)
+  removed: APP1 (EXIF/XMP), APP11 (C2PA/JUMBF), COM (Comment)
+  re-scan: ✓ clean (no metadata, no AI label)
+/tmp/mc-test/test-photo.png → /tmp/mc-test/out/test-photo_cleaned.png
+  1.03 KB → 835 B (-217 bytes)
+  removed: tEXt Chunk, iTXt Chunk, caBX Chunk, tIME Chunk
+  re-scan: ✓ clean (no metadata, no AI label)
+/tmp/mc-test/test-photo.webp → /tmp/mc-test/out/test-photo_cleaned.webp
+  264 B → 60 B (-204 bytes)
+  removed: EXIF Chunk, XMP Chunk
+  re-scan: ✓ clean (no metadata, no AI label)
+exit=0
+
+ffprobe cleaned video: h264 720x1280 + aac, duration 10.026667s, size 6119889 (-6,236 bytes = C2PA uuid box), full decode OK
+re-scan cleaned files: no metadata, no AI label, exit=0
+error cases: missing file / unknown format / mkv clean -> clear stderr, exit=1, no traceback
+headless (tkinter blocked via PYTHONPATH): --version + scan OK; GUI -> clear message, exit=1

@@ -28,13 +28,23 @@ Optional dependencies for enhanced decoding/re-encoding:
 - Pillow (`pip install pillow`) for image rendering, Canvas re-encode, and visual watermark editing.
 - opencv-python (`pip install opencv-python`) or `ffmpeg` CLI for video thumbnails and re-encoding.
 (Core lossless binary metadata inspection & stripping for JPEG, PNG, WebP, and MP4/MOV works with Python Standard Library alone!)
+
+Usage:
+  metaclean                      Launch the desktop GUI (needs Tkinter + display)
+  metaclean scan <file...>       Inspect metadata & AI labels in the terminal
+  metaclean clean <file...>      Strip metadata losslessly -> <name>_cleaned.<ext>
+  metaclean --help               Full CLI help
 """
 
+from __future__ import annotations
+
+import argparse
 import os
 import re
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import threading
 import traceback
@@ -42,8 +52,28 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+__version__ = "1.0.0"
+
+# Tkinter is only needed for the GUI. The CLI (scan/clean) must run on
+# headless machines without Tkinter or a display, so import it lazily and
+# fall back to stub base classes that let the GUI class definitions load.
+try:
+    import tkinter as tk
+    from tkinter import filedialog, messagebox, ttk
+
+    HAS_TK = True
+except ImportError:  # pragma: no cover - exercised on headless installs
+    HAS_TK = False
+
+    class _TkStub:
+        """Placeholder base class so GUI classes can be defined headlessly."""
+
+    class _TkModuleStub:
+        Tk = _TkStub
+        Toplevel = _TkStub
+
+    tk = _TkModuleStub()  # type: ignore[assignment]
+    filedialog = messagebox = ttk = None  # type: ignore[assignment]
 
 # Optional Pillow support for visual preview, re-encode, and watermark editing
 try:
@@ -2075,6 +2105,216 @@ class MetaCleanApp(tk.Tk):
                 self.tree_meta.insert("", tk.END, values=(entry.category, entry.tag, entry.value), tags=tags)
 
 
-if __name__ == "__main__":
-    app = MetaCleanApp()
+# ==============================================================================
+# 9. COMMAND-LINE INTERFACE
+# ==============================================================================
+# Exit codes:
+#   scan   0 = no AI label found · 2 = AI label detected · 1 = error
+#   clean  0 = every file cleaned · 1 = at least one file failed
+#   (no args) launches the GUI; 1 with a clear message if Tkinter/display
+#   is unavailable.
+
+# Formats the CLI can clean losslessly (binary stripping, no re-encode).
+_CLI_CLEANERS: Dict[str, Callable[[bytes], Tuple[bytes, List[str]]]] = {
+    "jpeg": clean_jpeg_lossless,
+    "png": clean_png_lossless,
+    "webp": clean_webp_lossless,
+    "mp4": clean_isobmff_lossless,
+    "mov": clean_isobmff_lossless,
+}
+
+
+def _cli_load(path_str: str) -> Tuple[Path, bytes, FileInfo]:
+    """Read a file and detect its format. Raises ValueError with a clear
+    message on any problem (never a traceback for expected failures)."""
+    path = Path(path_str)
+    if not path.is_file():
+        raise ValueError(f"file not found: {path_str}")
+    size = path.stat().st_size
+    if size > MAX_SAFE_BYTES:
+        raise ValueError(
+            f"{path_str}: file too large ({format_bytes(size)} > "
+            f"{format_bytes(MAX_SAFE_BYTES)} safety limit)"
+        )
+    try:
+        data = path.read_bytes()
+    except OSError as exc:
+        raise ValueError(f"{path_str}: cannot read file ({exc.strerror or exc})")
+    return path, data, detect_format(data, path.name)
+
+
+def _cli_print_report(report: ScanReport) -> None:
+    if report.entries:
+        for entry in report.entries:
+            mark = " [AI]" if entry.is_ai else ""
+            print(f"  {entry.category} · {entry.tag}: {entry.value}{mark}")
+    else:
+        print("  (no metadata entries detected)")
+    if report.ai_findings:
+        print("  AI LABEL FINDINGS:")
+        for finding in report.ai_findings:
+            print(f"    ⚠ {finding}")
+
+
+def cmd_scan(paths: List[str]) -> int:
+    """Inspect files and print detected metadata + AI findings."""
+    exit_code = 0
+    for path_str in paths:
+        try:
+            path, data, info = _cli_load(path_str)
+        except ValueError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            exit_code = 1
+            continue
+        print(f"{path}  [{info.kind}/{info.fmt}, {format_bytes(len(data))}]")
+        if info.fmt == "unknown":
+            print("  unsupported format (expected JPG/PNG/WebP/HEIC/MP4/MOV/WebM/MKV)")
+            exit_code = 1
+            continue
+        report = scan_metadata(data, info)
+        _cli_print_report(report)
+        if report.has_ai_label:
+            print("  → AI label detected")
+            if exit_code == 0:
+                exit_code = 2
+        else:
+            print("  → no AI label detected")
+    return exit_code
+
+
+def cmd_clean(paths: List[str], out_dir: Optional[str]) -> int:
+    """Strip metadata losslessly, writing <name>_cleaned.<ext> per file."""
+    exit_code = 0
+    out_path = Path(out_dir) if out_dir else None
+    if out_path is not None:
+        try:
+            out_path.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            print(f"error: cannot create output directory {out_dir} ({exc})", file=sys.stderr)
+            return 1
+    for path_str in paths:
+        try:
+            path, data, info = _cli_load(path_str)
+        except ValueError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            exit_code = 1
+            continue
+        cleaner = _CLI_CLEANERS.get(info.fmt)
+        if cleaner is None:
+            print(
+                f"error: {path}: lossless CLI cleaning supports JPG/PNG/WebP/MP4/MOV; "
+                f"'{info.fmt}' needs the GUI/web re-encode mode",
+                file=sys.stderr,
+            )
+            exit_code = 1
+            continue
+        try:
+            cleaned, removed = cleaner(data)
+        except Exception as exc:  # corrupt container etc. — report, don't crash
+            print(f"error: {path}: cleaning failed ({exc})", file=sys.stderr)
+            exit_code = 1
+            continue
+        dest_dir = out_path if out_path is not None else path.parent
+        dest = dest_dir / build_clean_filename(path.name, info.ext)
+        try:
+            dest.write_bytes(cleaned)
+        except OSError as exc:
+            print(f"error: {dest}: cannot write file ({exc.strerror or exc})", file=sys.stderr)
+            exit_code = 1
+            continue
+        verify = scan_metadata(cleaned, detect_format(cleaned, dest.name))
+        print(f"{path} → {dest}")
+        print(
+            f"  {format_bytes(len(data))} → {format_bytes(len(cleaned))} "
+            f"({len(cleaned) - len(data):+,} bytes)"
+        )
+        print(f"  removed: {', '.join(removed) if removed else '(nothing to remove)'}")
+        if verify.has_ai_label:
+            print(f"  re-scan: ⚠ {len(verify.ai_findings)} AI finding(s) remain")
+            for finding in verify.ai_findings:
+                print(f"    ⚠ {finding}")
+        elif verify.entries:
+            print(f"  re-scan: no AI label; {len(verify.entries)} metadata entr(ies) remain")
+        else:
+            print("  re-scan: ✓ clean (no metadata, no AI label)")
+    return exit_code
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="metaclean",
+        description=(
+            "MetaClean — inspect and losslessly strip photo/video metadata "
+            "(EXIF, GPS, XMP, IPTC, C2PA AI labels). 100% local, no uploads. "
+            "Run without arguments to launch the desktop GUI."
+        ),
+        epilog=(
+            "exit codes: scan → 0 no AI label, 2 AI label detected, 1 error; "
+            "clean → 0 all files cleaned, 1 at least one failure.\n"
+            "examples:\n"
+            "  metaclean scan photo.jpg video.mp4\n"
+            "  metaclean clean photo.jpg -o cleaned/\n"
+            "  metaclean            # launch GUI"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("--version", action="version", version=f"metaclean {__version__}")
+    sub = parser.add_subparsers(dest="command", metavar="<command>")
+
+    p_scan = sub.add_parser(
+        "scan",
+        help="inspect metadata & AI labels (read-only)",
+        description="Print detected metadata and AI-label findings for each file.",
+    )
+    p_scan.add_argument("files", nargs="+", metavar="FILE", help="photo/video file(s) to inspect")
+
+    p_clean = sub.add_parser(
+        "clean",
+        help="strip metadata losslessly (no re-encode)",
+        description=(
+            "Remove metadata containers directly from the binary structure "
+            "(JPG/PNG/WebP/MP4/MOV) and write <name>_cleaned.<ext>. "
+            "Original files are never modified."
+        ),
+    )
+    p_clean.add_argument("files", nargs="+", metavar="FILE", help="photo/video file(s) to clean")
+    p_clean.add_argument(
+        "-o",
+        "--output-dir",
+        metavar="DIR",
+        default=None,
+        help="write cleaned files into DIR (default: same folder as each input)",
+    )
+    return parser
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    args = build_parser().parse_args(argv)
+    if args.command == "scan":
+        return cmd_scan(args.files)
+    if args.command == "clean":
+        return cmd_clean(args.files, args.output_dir)
+    # No subcommand → desktop GUI (original behaviour).
+    if not HAS_TK:
+        print(
+            "error: the MetaClean GUI needs Tkinter, which is not installed.\n"
+            "Install it (e.g. `sudo apt install python3-tk`) or use the CLI:\n"
+            "  metaclean scan <file...>   ·   metaclean clean <file...>",
+            file=sys.stderr,
+        )
+        return 1
+    try:
+        app = MetaCleanApp()
+    except Exception as exc:  # no display, etc.
+        print(
+            f"error: could not open the GUI ({exc}).\n"
+            "Use the CLI instead:  metaclean scan <file...>  ·  metaclean clean <file...>",
+            file=sys.stderr,
+        )
+        return 1
     app.mainloop()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
