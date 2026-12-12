@@ -6,6 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Web edition premium redesign** (still one HTML file, zero dependencies):
+  WebGL aurora shader background with GPU/reduced-motion gates and a
+  Pause/Resume motion toggle, Framer-style spring motion (staggered reveal,
+  card/badge/toast/modal choreography), hero section, GitHub star link in
+  header + footer, inline SVG favicon. All UI strings now English for a
+  global audience. Tool logic unchanged.
+
+
 ## [1.0.0] - 2026-12-12
 
 ### Added
