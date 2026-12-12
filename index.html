@@ -195,6 +195,10 @@
       transition: opacity 1.4s var(--ease-out);
     }
     #bgShader.on { opacity: 1; }
+    .bg-grain {
+      position: fixed; inset: -50%; z-index: 90; pointer-events: none; opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
     .bg-grid {
       position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.5;
       background-image:
@@ -216,10 +220,16 @@
     /* Reveal choreography: hidden only when JS is alive (html.mc-motion,
        set by the inline head script); safety keyframe force-shows content
        even if the motion script ever fails. No-JS = fully visible. */
-    html.mc-motion [data-reveal] {
+    html.mc-motion [data-reveal],
+    html.mc-motion .hero .hero-step,
+    html.mc-motion .hero .hero-word {
       opacity: 0;
       animation: mcRevealSafety 0.01s linear 1.8s forwards;
     }
+    /* Scroll-reveal initial state: class added by JS only when motion is
+       allowed, so no-JS / reduced-motion / motion-off = fully visible.
+       Opacity only — content stays in the DOM for crawlers. */
+    .mc-scroll-init { opacity: 0; }
     @keyframes mcRevealSafety { to { opacity: 1; } }
 
     /* ==========================================================================
@@ -301,7 +311,25 @@
     /* ==========================================================================
        HERO
        ========================================================================== */
-    .hero { padding: 14px 2px 2px; max-width: 860px; }
+    .hero {
+      padding: 44px 2px 10px; max-width: 980px; margin-inline: auto; position: relative;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+    }
+    .hero-watermark {
+      position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%);
+      font-size: min(13.5vw, 11.5rem); font-weight: 850; letter-spacing: 0.015em;
+      line-height: 1; white-space: nowrap; pointer-events: none; user-select: none;
+      color: transparent; -webkit-text-stroke: 1px rgba(52, 211, 153, 0.13);
+      z-index: -1;
+    }
+    .hero-corner {
+      position: absolute; top: 6px; font-family: var(--font-mono);
+      font-size: 0.66rem; font-weight: 600; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--text-muted); white-space: nowrap;
+    }
+    .hero-corner.left { left: 2px; }
+    .hero-corner.right { right: 2px; }
+    @media (max-width: 900px) { .hero-corner { display: none; } }
     .eyebrow {
       display: inline-flex; align-items: center; gap: 8px;
       font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
@@ -309,20 +337,31 @@
       border: 1px solid rgba(52,211,153,0.3); background: rgba(16,185,129,0.08);
       padding: 6px 12px; border-radius: 999px; margin-bottom: 18px;
     }
+    .hero .eyebrow { margin-bottom: 22px; }
     .hero h2 {
-      font-size: clamp(2rem, 5.2vw, 3.35rem); font-weight: 850; line-height: 1.04;
-      letter-spacing: -0.032em; margin-bottom: 16px;
+      font-size: clamp(1.9rem, 8.8vw, 5.75rem); font-weight: 850; line-height: 1.02;
+      letter-spacing: -0.04em; margin-bottom: 22px; text-wrap: balance;
     }
+    .hero .hero-word { display: inline-block; will-change: transform, opacity; }
+    .hero-mask {
+      display: block; overflow: hidden;
+      padding: 0 0.09em 0.15em; margin: 0 -0.09em -0.15em;
+    }
+    .hero-line { display: block; }
     .hero h2 .accent-word {
+      font-style: italic;
       background: linear-gradient(92deg, var(--accent-bright), var(--teal));
+      background-size: 300% 100%;
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
+    .hero h2 .accent-word:nth-child(2) { background-position: 50% 0; }
+    .hero h2 .accent-word:nth-child(3) { background-position: 100% 0; }
     .hero .lede {
-      font-size: clamp(0.98rem, 1.6vw, 1.12rem); color: var(--text-secondary);
-      max-width: 680px; margin-bottom: 22px;
+      font-size: clamp(1rem, 1.7vw, 1.18rem); color: var(--text-secondary);
+      max-width: 720px; margin: 0 auto 24px; text-wrap: balance;
     }
     .hero .lede strong { color: var(--text-primary); font-weight: 650; }
-    .trust-row { display: flex; flex-wrap: wrap; gap: 9px; }
+    .trust-row { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; }
     .trust-chip {
       display: inline-flex; align-items: center; gap: 7px;
       font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);
@@ -332,6 +371,29 @@
     }
     .trust-chip svg { color: var(--accent-bright); flex-shrink: 0; }
     .trust-chip:hover { transform: translateY(-2px); border-color: rgba(52,211,153,0.4); color: var(--text-primary); }
+
+    /* ==========================================================================
+       MARQUEE STRIP (metadata vocabulary, Ethiack-style code motif)
+       ========================================================================== */
+    .marquee {
+      width: 100vw; position: relative; left: 50%; transform: translateX(-50%);
+      overflow: hidden; padding: 13px 0;
+      border-top: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+              mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    }
+    .marquee-track {
+      display: flex; width: max-content; gap: 0;
+      font-family: var(--font-mono); font-size: 0.78rem; font-weight: 650;
+      letter-spacing: 0.22em; text-transform: uppercase; color: var(--text-muted);
+      white-space: nowrap;
+    }
+    body.motion-on .marquee-track { animation: marqueeScroll 30s linear infinite; }
+    .marquee:hover .marquee-track { animation-play-state: paused; }
+    @keyframes marqueeScroll { to { transform: translateX(-50%); } }
+    .marquee-track span { padding: 0 14px; }
+    .marquee-track .dot { color: var(--accent-bright); padding: 0; }
 
     /* ==========================================================================
        DROPZONE & HONEST NOTICE
@@ -356,6 +418,22 @@
     }
     .dropzone:hover::before, .dropzone.dragover::before { opacity: 1; }
     .dropzone:hover { border-color: rgba(52,211,153,0.55); }
+    .dropzone::after {
+      content: ""; position: absolute; inset: 0; border-radius: inherit;
+      pointer-events: none; opacity: 0; transition: opacity 0.3s;
+      background:
+        repeating-linear-gradient(90deg, var(--accent-bright) 0 10px, transparent 10px 20px) top left / 100% 1.5px no-repeat,
+        repeating-linear-gradient(90deg, var(--accent-bright) 0 10px, transparent 10px 20px) bottom left / 100% 1.5px no-repeat,
+        repeating-linear-gradient(0deg, var(--accent-bright) 0 10px, transparent 10px 20px) top left / 1.5px 100% no-repeat,
+        repeating-linear-gradient(0deg, var(--accent-bright) 0 10px, transparent 10px 20px) top right / 1.5px 100% no-repeat;
+    }
+    .dropzone:hover::after, .dropzone.dragover::after { opacity: 0.85; }
+    body.motion-on .dropzone:hover::after, body.motion-on .dropzone.dragover::after {
+      animation: marchingAnts 0.9s linear infinite;
+    }
+    @keyframes marchingAnts {
+      to { background-position: 20px 0, -20px 100%, 0 -20px, 100% 20px; }
+    }
     .dropzone.dragover {
       border-color: var(--accent-bright);
       transform: scale(1.008);
@@ -470,8 +548,27 @@
       background: linear-gradient(180deg, #2ee6a8, #12c98b); color: #03251b;
       box-shadow: 0 14px 30px -10px rgba(16,185,129,0.85), 0 1px 0 rgba(255,255,255,0.4) inset;
     }
-    .btn-secondary { background: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border); }
-    .btn-secondary:hover:not(:disabled) { background: var(--bg-hover); border-color: #33506e; }
+    .btn { position: relative; overflow: hidden; }
+    .btn-secondary {
+      background-color: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border);
+      background-image: linear-gradient(90deg, rgba(16,185,129,0.22), rgba(45,212,191,0.22));
+      background-repeat: no-repeat; background-size: 0% 100%; background-position: 0 0;
+      transition: background-size 0.45s var(--ease-out), border-color 0.2s, color 0.2s,
+                  transform 0.45s var(--spring), box-shadow 0.3s;
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--bg-hover); border-color: rgba(52,211,153,0.5);
+      background-size: 100% 100%;
+    }
+    .btn-primary::after {
+      content: ""; position: absolute; top: 0; bottom: 0; left: -70%; width: 45%;
+      background: linear-gradient(105deg, transparent, rgba(255,255,255,0.45), transparent);
+      transform: skewX(-18deg); pointer-events: none;
+    }
+    body.motion-on .btn-primary:hover:not(:disabled)::after {
+      animation: btnShine 0.8s var(--ease-out);
+    }
+    @keyframes btnShine { to { left: 130%; } }
     .btn-danger { background: var(--danger-soft); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
     .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.24); }
     .btn-sm { padding: 7px 13px; font-size: 0.8rem; border-radius: 9px; }
@@ -715,6 +812,11 @@
       font-size: 0.8rem; color: var(--text-muted); text-align: center; position: relative;
     }
     footer p { max-width: 840px; margin: 0 auto; line-height: 1.65; }
+    .footer-wordmark {
+      font-size: clamp(2.7rem, 9.5vw, 6.8rem); font-weight: 850; line-height: 1;
+      letter-spacing: 0.01em; margin-bottom: 18px; user-select: none;
+      color: transparent; -webkit-text-stroke: 1px rgba(157, 178, 198, 0.22);
+    }
     footer strong { color: var(--text-secondary); }
     .footer-links { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: center; }
     .footer-links a {
@@ -723,6 +825,14 @@
       transition: color 0.2s, transform 0.45s var(--spring);
     }
     .footer-links a:hover { color: var(--accent-bright); transform: translateY(-1px); }
+    .footer-links a, .seo-content a {
+      background-image: linear-gradient(currentColor, currentColor);
+      background-repeat: no-repeat; background-size: 0% 1px; background-position: 0 100%;
+      transition: background-size 0.4s var(--ease-out), color 0.2s, transform 0.45s var(--spring);
+      padding-bottom: 2px;
+    }
+    .footer-links a:hover, .seo-content a:hover { background-size: 100% 1px; }
+    .seo-content a:hover { text-decoration: none; }
 
     /* Reduced motion: kill CSS animation/transition flourishes entirely.
        (JS gate separately stops WAAPI + shader.) */
@@ -750,9 +860,18 @@
       font-size: clamp(1.45rem, 3.4vw, 2rem); line-height: 1.18;
       letter-spacing: -0.02em; margin: 10px 0 14px;
     }
+    .seo-content { counter-reset: seoSection; }
     .seo-content h3 {
-      font-size: 1.08rem; letter-spacing: -0.01em; margin: 28px 0 8px;
+      font-size: 1.08rem; letter-spacing: -0.01em; margin: 30px 0 8px;
       color: var(--text-primary);
+      border-top: 1px solid var(--border-soft); padding-top: 22px;
+      counter-increment: seoSection;
+    }
+    .seo-content h3::before {
+      content: counter(seoSection, decimal-leading-zero);
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.14em; color: var(--accent-bright);
+      margin-right: 12px; vertical-align: 0.14em;
     }
     .seo-content p, .seo-content li {
       color: var(--text-secondary); font-size: 0.95rem; line-height: 1.68;
@@ -787,6 +906,7 @@
   <div class="bg-fallback" aria-hidden="true"></div>
   <canvas id="bgShader" aria-hidden="true"></canvas>
   <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-grain" aria-hidden="true"></div>
 
   <!-- ========================================================================
        HEADER
@@ -836,20 +956,31 @@
   <main class="container" id="main">
 
     <!-- Hero -->
-    <section class="hero" data-reveal aria-label="Introduction">
-      <span class="eyebrow">Free &middot; Open source &middot; 100% client-side</span>
-      <h2>Strip the metadata.<br /><span class="accent-word">Keep the file.</span></h2>
-      <p class="lede">See exactly what your photos and videos reveal — <strong>GPS location, device fingerprints, AI prompts and C2PA labels</strong> — then remove it <strong>losslessly</strong>, right in your browser. Nothing is ever uploaded, no account needed.</p>
+    <section class="hero" aria-label="Introduction">
+      <div class="hero-watermark" aria-hidden="true">METACLEAN</div>
+      <span class="hero-corner left" aria-hidden="true">[ Est. 2026 ]</span>
+      <span class="hero-corner right" aria-hidden="true">[ No upload / No account ]</span>
+      <span class="eyebrow hero-step">Free &middot; Open source &middot; 100% client-side</span>
+      <h2><span class="hero-mask"><span class="hero-line"><span class="hero-word">Strip</span> <span class="hero-word">the</span> <span class="hero-word">metadata.</span></span></span><span class="hero-mask"><span class="hero-line"><span class="hero-word accent-word">Keep</span> <span class="hero-word accent-word">the</span> <span class="hero-word accent-word">file.</span></span></span></h2>
+      <p class="lede hero-step">See exactly what your photos and videos reveal — <strong>GPS location, device fingerprints, AI prompts and C2PA labels</strong> — then remove it <strong>losslessly</strong>, right in your browser. Nothing is ever uploaded, no account needed.</p>
       <div class="trust-row">
-        <span class="trust-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Lossless cleaning</span>
-        <span class="trust-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>C2PA &amp; AI-label detection</span>
-        <span class="trust-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Batch processing</span>
-        <span class="trust-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Works offline</span>
+        <span class="trust-chip hero-step"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Lossless cleaning</span>
+        <span class="trust-chip hero-step"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>C2PA &amp; AI-label detection</span>
+        <span class="trust-chip hero-step"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Batch processing</span>
+        <span class="trust-chip hero-step"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Works offline</span>
       </div>
     </section>
 
+
+    <!-- Marquee: the metadata vocabulary MetaClean strips -->
+    <div class="marquee-wrap" data-reveal data-reveal-delay="360">
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track"><span>EXIF</span><span class="dot">&#10022;</span><span>GPS</span><span class="dot">&#10022;</span><span>C2PA</span><span class="dot">&#10022;</span><span>XMP</span><span class="dot">&#10022;</span><span>IPTC</span><span class="dot">&#10022;</span><span>AI Label</span><span class="dot">&#10022;</span><span>Content Credentials</span><span class="dot">&#10022;</span><span>Geotag</span><span class="dot">&#10022;</span><span>Watermark</span><span class="dot">&#10022;</span><span>Prompt &amp; Seed</span><span class="dot">&#10022;</span><span>Device Fingerprint</span><span class="dot">&#10022;</span><span>Lossless</span><span class="dot">&#10022;</span><span>EXIF</span><span class="dot">&#10022;</span><span>GPS</span><span class="dot">&#10022;</span><span>C2PA</span><span class="dot">&#10022;</span><span>XMP</span><span class="dot">&#10022;</span><span>IPTC</span><span class="dot">&#10022;</span><span>AI Label</span><span class="dot">&#10022;</span><span>Content Credentials</span><span class="dot">&#10022;</span><span>Geotag</span><span class="dot">&#10022;</span><span>Watermark</span><span class="dot">&#10022;</span><span>Prompt &amp; Seed</span><span class="dot">&#10022;</span><span>Device Fingerprint</span><span class="dot">&#10022;</span><span>Lossless</span><span class="dot">&#10022;</span></div>
+      </div>
+    </div>
+
     <!-- Drag & Drop Upload Zone -->
-    <section id="dropzone" class="dropzone" data-reveal tabindex="0" role="button" aria-label="Upload photos or videos">
+    <section id="dropzone" class="dropzone" data-reveal data-reveal-delay="430" tabindex="0" role="button" aria-label="Upload photos or videos">
       <input type="file" id="fileInput" multiple accept=".jpg,.jpeg,.png,.webp,.heic,.heif,.mp4,.mov,.m4v,.webm,.mkv,image/*,video/*" hidden />
       <div class="dropzone-icon">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -873,7 +1004,7 @@
     </section>
 
     <!-- Honest Note / Technical Transparency Notice -->
-    <div class="honest-banner" data-reveal role="note">
+    <div class="honest-banner" data-reveal data-reveal-delay="540" role="note">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="10"/>
         <line x1="12" y1="8" x2="12" y2="12"/>
@@ -885,7 +1016,7 @@
     </div>
 
     <!-- Global Processing Settings & Batch Controls -->
-    <section class="controls-panel" data-reveal aria-label="Cleaning Settings">
+    <section class="controls-panel" data-reveal data-reveal-delay="620" aria-label="Cleaning Settings">
       <div class="settings-grid">
         <!-- Photo Mode -->
         <div class="setting-box">
@@ -958,7 +1089,7 @@
     </section>
 
     <!-- File List Container -->
-    <section id="fileList" class="file-list" data-reveal aria-live="polite">
+    <section id="fileList" class="file-list" data-reveal data-reveal-delay="700" aria-live="polite">
       <div class="empty-state">
         Your file queue will appear here once you select or drop files.
       </div>
@@ -1089,6 +1220,7 @@
        ======================================================================== -->
   <footer>
     <div class="container">
+      <div class="footer-wordmark" aria-hidden="true">METACLEAN</div>
       <p>
         <strong>MetaClean</strong> — 100% local client-side processing. Users are solely responsible for complying with platform terms of service and applicable laws regarding transparency and disclosure of AI-generated content.
       </p>
@@ -3305,16 +3437,20 @@
 
     function animateSpring(el, opts) {
       const o = Object.assign(
-        { x: 0, y: 0, scale: 1, opacityFrom: 0, stiffness: 165, damping: 21, delay: 0 },
+        { x: 0, y: 0, scale: 1, opacityFrom: 0, blurFrom: 0, stiffness: 165, damping: 21, delay: 0 },
         opts || {}
       );
       if (!el || !gate.allowed()) return null;
       const { pts, duration } = springCurve(o.stiffness, o.damping);
-      const frames = pts.map((p, i) => ({
-        offset: i / (pts.length - 1),
-        transform: `translate(${(o.x * (1 - p)).toFixed(2)}px, ${(o.y * (1 - p)).toFixed(2)}px) scale(${(o.scale + (1 - o.scale) * p).toFixed(4)})`,
-        opacity: Math.min(1, Math.max(0, o.opacityFrom + (1 - o.opacityFrom) * p))
-      }));
+      const frames = pts.map((p, i) => {
+        const frame = {
+          offset: i / (pts.length - 1),
+          transform: `translate(${(o.x * (1 - p)).toFixed(2)}px, ${(o.y * (1 - p)).toFixed(2)}px) scale(${(o.scale + (1 - o.scale) * p).toFixed(4)})`,
+          opacity: Math.min(1, Math.max(0, o.opacityFrom + (1 - o.opacityFrom) * p))
+        };
+        if (o.blurFrom > 0) frame.filter = `blur(${(o.blurFrom * (1 - Math.min(1, Math.max(0, p)))).toFixed(2)}px)`;
+        return frame;
+      });
       try {
         return el.animate(frames, { duration, delay: o.delay, easing: "linear", fill: "backwards" });
       } catch (e) { return null; }
@@ -3326,9 +3462,88 @@
       els.forEach((el, i) => {
         el.style.opacity = "1";
         if (gate.allowed()) {
-          animateSpring(el, { y: 26, scale: 0.992, stiffness: 150, damping: 20, delay: 70 + i * 95 });
+          const custom = parseInt(el.getAttribute("data-reveal-delay"), 10);
+          animateSpring(el, {
+            y: 26, scale: 0.992, stiffness: 150, damping: 20,
+            delay: Number.isFinite(custom) ? custom : 70 + i * 95
+          });
         }
       });
+    }
+
+    /* ---- Hero: dynamic text cascade (eyebrow -> words -> lede -> chips) --- */
+    function heroReveal() {
+      const steps = Array.from(
+        document.querySelectorAll(".hero .hero-step, .hero .hero-word")
+      );
+      steps.forEach((el) => { el.style.opacity = "1"; });
+      if (!gate.allowed()) return;
+      const h2 = document.querySelector(".hero h2");
+      const fs = h2 ? parseFloat(getComputedStyle(h2).fontSize) || 64 : 64;
+      steps.forEach((el, i) => {
+        const isWord = el.classList.contains("hero-word");
+        animateSpring(el, {
+          y: isWord ? fs * 0.98 : 18,
+          scale: 1,
+          blurFrom: isWord ? 3 : 6,
+          stiffness: 160, damping: 22,
+          delay: 60 + i * 80
+        });
+      });
+    }
+
+    /* ---- Scroll-reveal: every other text block fades/rises into view ------
+       Presentational only. Content stays in the DOM (opacity/transform
+       only, never display/visibility). The hidden initial state is a class
+       added by JS solely when motion is allowed; no-JS, reduced-motion or
+       motion-off means everything is simply visible. Toggling motion off
+       force-reveals anything still pending. */
+    const scrollPending = new Set();
+    function forceRevealScroll() {
+      scrollPending.forEach((el) => {
+        el.classList.remove("mc-scroll-init");
+        el.style.opacity = "1";
+      });
+      scrollPending.clear();
+    }
+    function scrollReveal() {
+      const selector = [
+        ".seo-content .eyebrow", ".seo-content h2", ".seo-content h3",
+        ".seo-content > p", ".seo-content li", ".seo-faq details",
+        ".controls-panel label.title", ".controls-panel .sub-note",
+        "footer .footer-wordmark", "footer p", "footer .footer-links"
+      ].join(", ");
+      const els = Array.from(document.querySelectorAll(selector));
+      if (!gate.allowed() || !("IntersectionObserver" in window)) return;
+      els.forEach((el) => {
+        if (el.getClientRects().length === 0) return; // display:none — leave alone
+        el.classList.add("mc-scroll-init");
+        scrollPending.add(el);
+      });
+      const io = new IntersectionObserver((entries) => {
+        const entering = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) =>
+            a.target.getBoundingClientRect().top -
+            b.target.getBoundingClientRect().top);
+        entering.forEach((entry, i) => {
+          const el = entry.target;
+          io.unobserve(el);
+          scrollPending.delete(el);
+          el.classList.remove("mc-scroll-init");
+          el.style.opacity = "1";
+          if (gate.allowed()) {
+            const isHeading = /^H[23]$/.test(el.tagName);
+            animateSpring(el, {
+              y: isHeading ? 24 : 16,
+              blurFrom: isHeading ? 6 : 0,
+              stiffness: 165, damping: 22,
+              delay: Math.min(i, 6) * 70
+            });
+          }
+        });
+      }, { threshold: 0.08, rootMargin: "0px 0px 6% 0px" });
+      els.forEach((el) => io.observe(el));
     }
 
     /* ---- File cards, badges, drawer (observe re-renders, animate deltas) -- */
@@ -3411,6 +3626,21 @@
       });
     }
 
+    /* ---- Magnetic buttons (fine pointers only, gate-respecting) ----------- */
+    if (window.matchMedia("(pointer: fine)").matches) {
+      document.querySelectorAll(".btn-primary, .github-link").forEach((el) => {
+        el.addEventListener("pointermove", (e) => {
+          if (!gate.allowed() || el.disabled) return;
+          const r = el.getBoundingClientRect();
+          const dx = (e.clientX - r.left - r.width / 2) / r.width;
+          const dy = (e.clientY - r.top - r.height / 2) / r.height;
+          el.style.transform =
+            `translate(${(dx * 7).toFixed(1)}px, ${(dy * 5 - 1.5).toFixed(1)}px)`;
+        });
+        el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+      });
+    }
+
     /* ---- Dropzone pointer glow -------------------------------------------- */
     const dropzone = document.getElementById("dropzone");
     if (dropzone) {
@@ -3455,7 +3685,14 @@
        · prefers-reduced-motion = one static frame · pause on hidden/paused
        · DPR capped at 1.5 · CSS gradient fallback always underneath.
        ======================================================================== */
-    const shader = { gl: null, raf: 0, running: false, startStamp: 0, elapsed: 0, loc: {} };
+    const shader = {
+      gl: null, raf: 0, running: false, startStamp: 0, elapsed: 0, loc: {},
+      mouse: { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 }
+    };
+    window.addEventListener("pointermove", (e) => {
+      shader.mouse.tx = e.clientX / Math.max(1, window.innerWidth);
+      shader.mouse.ty = 1 - e.clientY / Math.max(1, window.innerHeight);
+    }, { passive: true });
 
     function initShader() {
       const canvas = document.getElementById("bgShader");
@@ -3480,6 +3717,7 @@
         "precision highp float;",
         "uniform vec2 u_res;",
         "uniform float u_time;",
+        "uniform vec2 u_mouse;",
         "float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }",
         "float noise(vec2 p){",
         "  vec2 i = floor(p), f = fract(p);",
@@ -3496,7 +3734,8 @@
         "  vec2 uv = gl_FragCoord.xy / u_res;",
         "  vec2 p = uv; p.x *= u_res.x / u_res.y;",
         "  float t = u_time * 0.045;",
-        "  float n  = fbm(p * 1.6 + vec2(t, -t * 0.6));",
+        "  vec2 mOff = (u_mouse - 0.5) * 0.38;",
+        "  float n  = fbm(p * 1.6 + vec2(t, -t * 0.6) + mOff);",
         "  float n2 = fbm(p * 2.7 - vec2(t * 0.7, t * 0.4) + n * 1.4);",
         "  float band = smoothstep(0.30, 0.95, n2);",
         "  float topGlow = smoothstep(1.08, 0.12, uv.y);",
@@ -3507,6 +3746,7 @@
         "  col += emerald * band * 0.17 * topGlow;",
         "  col += teal * pow(band, 2.4) * 0.22 * topGlow;",
         "  col += emerald * smoothstep(0.72, 1.0, n) * 0.055;",
+        "  col += teal * smoothstep(0.62, 0.0, length(uv - u_mouse)) * 0.045 * topGlow;",
         "  float vig = smoothstep(1.28, 0.42, length(uv - vec2(0.5, 0.40)));",
         "  col *= mix(0.80, 1.0, vig);",
         "  col += (hash(gl_FragCoord.xy + fract(u_time)) - 0.5) * 0.011;",
@@ -3542,6 +3782,7 @@
       shader.canvas = canvas;
       shader.loc.res = gl.getUniformLocation(prog, "u_res");
       shader.loc.time = gl.getUniformLocation(prog, "u_time");
+      shader.loc.mouse = gl.getUniformLocation(prog, "u_mouse");
       resizeShader();
       return true;
     }
@@ -3560,8 +3801,12 @@
 
     function drawShader(timeSec) {
       if (!shader.gl) return;
+      const m = shader.mouse;
+      m.x += (m.tx - m.x) * 0.045;
+      m.y += (m.ty - m.y) * 0.045;
       shader.gl.uniform2f(shader.loc.res, shader.canvas.width, shader.canvas.height);
       shader.gl.uniform1f(shader.loc.time, timeSec);
+      if (shader.loc.mouse) shader.gl.uniform2f(shader.loc.mouse, m.x, m.y);
       shader.gl.drawArrays(shader.gl.TRIANGLES, 0, 3);
     }
 
@@ -3602,7 +3847,7 @@
         userPaused = !userPaused;
         try { localStorage.setItem("metaclean-motion", userPaused ? "off" : "on"); } catch (e) {}
         applyMotionClass();
-        if (userPaused) stopShader(); else startShader();
+        if (userPaused) { stopShader(); forceRevealScroll(); } else startShader();
       });
     }
     document.addEventListener("visibilitychange", () => {
@@ -3612,6 +3857,7 @@
     if (reducedMQ.addEventListener) {
       reducedMQ.addEventListener("change", () => {
         applyMotionClass();
+        if (gate.reduced) forceRevealScroll();
         stopShader();
         startShader();
       });
@@ -3627,7 +3873,9 @@
 
     /* ---- Boot -------------------------------------------------------------- */
     applyMotionClass();
+    heroReveal();
     revealOnLoad();
+    scrollReveal();
     if (initShader()) startShader();
 
     // Test/inspection hook (read-only state)

@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Centered hero + dynamic text, Awwwards-grade art direction**: hero is
+  now center-aligned with a much larger headline, masked line-reveal word
+  cascade, italic gradient accent, giant outline METACLEAN watermark,
+  bracket micro-labels, and a scrolling metadata-vocabulary marquee. All
+  remaining page text (guide, FAQ, panel labels, transparency notice,
+  footer) scroll-reveals with spring fade/rise; editorial section counters
+  and hairlines structure the guide; magnetic buttons, fill-sweep/shine
+  hovers, animated link underlines, marching-ants dropzone border, film
+  grain, giant footer wordmark, and the aurora shader now reacts to the
+  pointer. Motion gate, Pause/Resume toggle and `prefers-reduced-motion`
+  respected; content always stays in the DOM (opacity/transform only).
+- **English demo assets**: README demo GIF replaced with the new-UI English
+  demo; English portrait demo video (male voiceover) added to the v1.0.0
+  release assets.
 - **Web edition premium redesign** (still one HTML file, zero dependencies):
   WebGL aurora shader background with GPU/reduced-motion gates and a
   Pause/Resume motion toggle, Framer-style spring motion (staggered reveal,
