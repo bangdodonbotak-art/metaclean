@@ -9,7 +9,7 @@
 - Remove metadata losslessly — no re-encoding, so photo and video quality is unchanged.
 - 100% client-side processing in the browser; files are never uploaded to a server.
 - Visible-watermark remover for marks you can see on the image or video.
-- Works as a metadata viewer, metadata editor and metadata stripper (metadata cleaner) for photo metadata, video metadata, image metadata and file metadata, including EXIF viewer and EXIF editor checks, GPS remover and geotag remover for geotag/geolocation privacy, and XMP/IPTC inspection. Keywords: remove metadata, metadata remover, metadata online, remove EXIF, EXIF remover, remove GPS, remove C2PA, C2PA remover, strip metadata, clean metadata, delete metadata, erase metadata, AI label, content credentials, watermark, privacy.
+- Works as a metadata viewer, metadata editor and metadata stripper (metadata cleaner) for photo metadata, video metadata, image metadata and file metadata, including EXIF viewer and EXIF editor checks, GPS remover and geotag remover for geotag/geolocation privacy, and XMP/IPTC inspection. Keywords: free metadata remover, remove metadata free, free online metadata remover, free EXIF remover, free C2PA remover, free AI metadata remover, remove metadata, metadata remover, metadata online, remove EXIF, EXIF remover, remove GPS, remove C2PA, C2PA remover, strip metadata, clean metadata, delete metadata, erase metadata, AI label, content credentials, watermark, privacy.
 - Free and open source (MIT). Web edition is a single HTML file; desktop Python and CLI editions work offline.
 
 ## How to use

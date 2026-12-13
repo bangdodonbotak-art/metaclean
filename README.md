@@ -4,13 +4,14 @@
 
 # 🧹 MetaClean
 
-### Remove Metadata from Photos & Videos — EXIF, GPS, C2PA AI Labels & Watermarks
+### Free Metadata Remover — Remove Metadata from Photos & Videos (EXIF, GPS, C2PA AI Labels & Watermarks)
 
 **See exactly what your files are leaking — then strip it. Losslessly.**
 
 EXIF · GPS · XMP · IPTC · ICC · **C2PA Content Credentials** · AI generation parameters
 
 [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-00d4ff?style=for-the-badge)](https://metaclean-metadata-remover.vercel.app)
+[![Free](https://img.shields.io/badge/Free-No_Limits_No_Sign--Up-00d4ff?style=for-the-badge)](#-faq)
 [![Tests](https://github.com/bangdodonbotak-art/metaclean/actions/workflows/test.yml/badge.svg)](https://github.com/bangdodonbotak-art/metaclean/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-ff2ea6?style=for-the-badge)](LICENSE)
 [![100% Client-Side](https://img.shields.io/badge/100%25-Client--Side-0891b2?style=for-the-badge)](#-privacy-by-design)
@@ -40,7 +41,7 @@ Every photo and video carries hidden baggage:
 
 Most "metadata removers" make you **upload your private files to their server** and charge a subscription for it. MetaClean does the opposite: everything runs **locally in your browser** (or offline on your desktop), the cleaning is **lossless** — no re-encoding, original quality untouched — and it's **free and open source**.
 
-MetaClean is a **metadata remover**, **metadata cleaner**, **metadata viewer** and **metadata stripper** in one: inspect **photo metadata**, **video metadata**, **image metadata** and any **file metadata** with the built-in **EXIF viewer**, adjust with **metadata editor** / **EXIF editor** controls, then **strip metadata**, **clean metadata**, **delete metadata** or **erase metadata** entirely — **remove EXIF**, **remove GPS** and **geotag** / **geolocation** data with the **EXIF remover**, **GPS remover** and **geotag remover**, **remove C2PA** content credentials with the **C2PA remover**, and scrub visible marks with the **watermark remover**. A free **metadata online** tool for **privacy**: XMP, IPTC and AI label data included, files never uploaded.
+MetaClean is a **metadata remover**, **metadata cleaner**, **metadata viewer** and **metadata stripper** in one: inspect **photo metadata**, **video metadata**, **image metadata** and any **file metadata** with the built-in **EXIF viewer**, adjust with **metadata editor** / **EXIF editor** controls, then **strip metadata**, **clean metadata**, **delete metadata** or **erase metadata** entirely — **remove EXIF**, **remove GPS** and **geotag** / **geolocation** data with the **EXIF remover**, **GPS remover** and **geotag remover**, **remove C2PA** content credentials with the **C2PA remover**, and scrub visible marks with the **watermark remover**. A free online **metadata remover** for **privacy** — free with no file limits and no sign-up: XMP, IPTC and AI label data included, files never uploaded.
 
 ## ✨ Features
 
@@ -185,7 +186,7 @@ No. MetaClean cannot remove SynthID or other invisible watermarks — those are 
 
 ### Is MetaClean really free, and does it upload my files?
 
-Yes, it's free with no file limits, and no, it doesn't upload your files. The web edition processes everything locally in your browser — your photos and videos never leave your device. If you prefer, the desktop Python app and CLI run entirely offline.
+Yes. MetaClean is a free metadata remover with no file limits, no sign-up and no watermark on your downloads — and no, it does not upload your files. The web edition processes everything locally in your browser, so your photos and videos never leave your device. The desktop Python app and CLI are free too and run entirely offline.
 
 ### Does removing metadata reduce photo or video quality?
 
