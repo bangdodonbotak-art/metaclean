@@ -20,7 +20,7 @@
 
 Install the CLI/desktop edition from a terminal (one line):
 
-`curl -fsSL https://raw.githubusercontent.com/bangdodonbotak-art/metaclean/main/install.sh | sh`
+`curl -fsSL https://raw.githubusercontent.com/scorpioboyznex/metaclean/main/install.sh | sh`
 
 Then: `metaclean scan <file>` to inspect metadata, `metaclean clean <file>` to remove it.
 
@@ -33,5 +33,5 @@ Then: `metaclean scan <file>` to inspect metadata, `metaclean clean <file>` to r
 ## Links
 
 - Website (free web app): https://metaclean-metadata-remover.vercel.app/
-- Source code (GitHub): https://github.com/bangdodonbotak-art/metaclean
-- Releases (desktop Python + CLI downloads): https://github.com/bangdodonbotak-art/metaclean/releases
+- Source code (GitHub): https://github.com/scorpioboyznex/metaclean
+- Releases (desktop Python + CLI downloads): https://github.com/scorpioboyznex/metaclean/releases

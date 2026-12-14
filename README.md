@@ -12,7 +12,7 @@ EXIF · GPS · XMP · IPTC · ICC · **C2PA Content Credentials** · AI generati
 
 [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-00d4ff?style=for-the-badge)](https://metaclean-metadata-remover.vercel.app)
 [![Free](https://img.shields.io/badge/Free-No_Limits_No_Sign--Up-00d4ff?style=for-the-badge)](#-faq)
-[![Tests](https://github.com/bangdodonbotak-art/metaclean/actions/workflows/test.yml/badge.svg)](https://github.com/bangdodonbotak-art/metaclean/actions/workflows/test.yml)
+[![Tests](https://github.com/scorpioboyznex/metaclean/actions/workflows/test.yml/badge.svg)](https://github.com/scorpioboyznex/metaclean/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-ff2ea6?style=for-the-badge)](LICENSE)
 [![100% Client-Side](https://img.shields.io/badge/100%25-Client--Side-0891b2?style=for-the-badge)](#-privacy-by-design)
 [![No Upload](https://img.shields.io/badge/No_Upload-No_Account-0e7490?style=for-the-badge)](#-privacy-by-design)
@@ -80,7 +80,7 @@ A canvas re-encode mode is also available when you want *everything* gone, at th
 ### Terminal (CLI + desktop, one command)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/bangdodonbotak-art/metaclean/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/scorpioboyznex/metaclean/main/install.sh | sh
 ```
 
 Installs the `metaclean` command into `~/.local/bin` — no sudo, no dependencies
@@ -90,7 +90,7 @@ Installs the `metaclean` command into `~/.local/bin` — no sudo, no dependencie
 ### From source (git clone)
 
 ```bash
-git clone https://github.com/bangdodonbotak-art/metaclean.git
+git clone https://github.com/scorpioboyznex/metaclean.git
 cd metaclean
 ./install.sh          # installs the `metaclean` command to ~/.local/bin
 # …or just run it in place:

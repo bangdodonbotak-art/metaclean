@@ -20,7 +20,7 @@ No build step and no dependencies for the core. You need Python 3.10+;
 Node 20+ only for the web-edition syntax check.
 
 ```bash
-git clone https://github.com/bangdodonbotak-art/metaclean.git
+git clone https://github.com/scorpioboyznex/metaclean.git
 cd metaclean
 
 # Run the core tests (synthetic files, generated in-memory)

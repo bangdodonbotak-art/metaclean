@@ -99,5 +99,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Synthetic JPEG/PNG/WebP with planted EXIF GPS/XMP/C2PA/AI parameters:
   detected, stripped, re-scan clean.
 
-[Unreleased]: https://github.com/bangdodonbotak-art/metaclean/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/bangdodonbotak-art/metaclean/releases/tag/v1.0.0
+[Unreleased]: https://github.com/scorpioboyznex/metaclean/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/scorpioboyznex/metaclean/releases/tag/v1.0.0

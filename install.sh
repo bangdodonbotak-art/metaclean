@@ -1,11 +1,11 @@
 #!/bin/sh
-# MetaClean installer — https://github.com/bangdodonbotak-art/metaclean
+# MetaClean installer — https://github.com/scorpioboyznex/metaclean
 #
 # Installs the `metaclean` command (single-file Python, stdlib only for the
 # CLI) into ~/.local/bin. No sudo, no dependencies, idempotent: re-running
 # simply updates to the latest version.
 #
-#   curl -fsSL https://raw.githubusercontent.com/bangdodonbotak-art/metaclean/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/scorpioboyznex/metaclean/main/install.sh | sh
 #
 # NOTE: the one-liner above works once the repository is public. While the
 # repo is private, clone it and run `./install.sh` from inside the clone —
@@ -15,7 +15,7 @@
 
 set -eu
 
-REPO_RAW="https://raw.githubusercontent.com/bangdodonbotak-art/metaclean/main"
+REPO_RAW="https://raw.githubusercontent.com/scorpioboyznex/metaclean/main"
 INSTALL_DIR="${METACLEAN_INSTALL_DIR:-$HOME/.local/bin}"
 TARGET="$INSTALL_DIR/metaclean"
 
